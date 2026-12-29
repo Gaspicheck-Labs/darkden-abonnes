@@ -1,0 +1,22 @@
+name: Mise à jour du total d'abonnés
+on:
+  schedule:
+    - cron: "0 3 * * *"   # chaque nuit vers 4 h (heure de Paris en hiver)
+  workflow_dispatch: {}   # bouton "Run workflow" pour lancer à la main
+permissions:
+  contents: write
+jobs:
+  maj:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Récupérer les abonnés
+        env:
+          UPLOADPOST_API_KEY: ${{ secrets.UPLOADPOST_API_KEY }}
+        run: python3 maj.py
+      - name: Enregistrer
+        run: |
+          git config user.name "maj-abonnes"
+          git config user.email "maj-abonnes@users.noreply.github.com"
+          git add abonnes.json
+          git diff --cached --quiet || (git commit -m "Total abonnés $(date -u +%F)" && git push)
